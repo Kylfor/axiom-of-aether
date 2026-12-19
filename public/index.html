@@ -48,9 +48,17 @@
       </div>
     </div>
 
-    <button id="conn-badge" type="button" class="conn-badge conn-local" title="Configure scholar &amp; server connection">
-      <span>Connecting…</span>
-    </button>
+    <div class="topbar-actions">
+      <div class="audio-controls">
+        <button id="music-toggle" type="button" class="conn-badge" title="Toggle background music">
+          <span>Music: Off</span>
+        </button>
+        <input id="music-volume" type="range" min="0" max="100" value="35" aria-label="Music volume" title="Music volume" />
+      </div>
+      <button id="conn-badge" type="button" class="conn-badge conn-local" title="Configure scholar &amp; server connection">
+        <span>Connecting…</span>
+      </button>
+    </div>
   </header>
 
   <main class="workspace">
@@ -131,6 +139,7 @@
     </aside>
   </main>
 
+  <div id="yt-player" class="yt-audio-mount" aria-hidden="true"></div>
   <script type="module" src="./js/main.js"></script>
 </body>
 </html>

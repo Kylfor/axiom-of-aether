@@ -1,11 +1,92 @@
 import { createUI } from './ui.js';
 import { createLocalEngine } from './worldData.js';
+import { ICONS } from './icons.js';
 
 const loginOverlay = document.getElementById('login-overlay');
 const loginForm = document.getElementById('login-form');
 const nameInput = document.getElementById('login-name');
 const serverInput = document.getElementById('login-server');
 const connBadge = document.getElementById('conn-badge');
+const musicToggle = document.getElementById('music-toggle');
+const musicVolume = document.getElementById('music-volume');
+
+const YT_VIDEO_ID = 'eayImZxG-mk';
+let ytPlayer = null;
+let ytReady = false;
+let musicPlaying = false;
+let wantMusicAutoplay = localStorage.getItem('axiom_music_muted') !== '1';
+const savedVol = Number(localStorage.getItem('axiom_music_vol') ?? 35);
+musicVolume.value = String(Number.isFinite(savedVol) ? savedVol : 35);
+
+function updateMusicButton() {
+  musicToggle.classList.toggle('music-active', musicPlaying);
+  musicToggle.innerHTML = `<span class="icon-inline">${musicPlaying ? ICONS.music : ICONS.musicOff}</span><span>${musicPlaying ? 'Music: On' : 'Music: Off'}</span>`;
+}
+updateMusicButton();
+
+function initYouTubeAudio() {
+  const tag = document.createElement('script');
+  tag.src = 'https://www.youtube.com/iframe_api';
+  document.head.appendChild(tag);
+
+  window.onYouTubeIframeAPIReady = () => {
+    ytPlayer = new window.YT.Player('yt-player', {
+      height: '1',
+      width: '1',
+      videoId: YT_VIDEO_ID,
+      playerVars: {
+        autoplay: 0,
+        controls: 0,
+        loop: 1,
+        playlist: YT_VIDEO_ID,
+        modestbranding: 1,
+        rel: 0
+      },
+      events: {
+        onReady: () => {
+          ytReady = true;
+          ytPlayer.setVolume(Number(musicVolume.value));
+          if (wantMusicAutoplay && loginOverlay.classList.contains('hidden')) {
+            ytPlayer.playVideo();
+          }
+        },
+        onStateChange: (ev) => {
+          const YTState = window.YT.PlayerState;
+          if (ev.data === YTState.PLAYING) {
+            musicPlaying = true;
+            updateMusicButton();
+          } else if (ev.data === YTState.PAUSED || ev.data === YTState.ENDED) {
+            musicPlaying = false;
+            updateMusicButton();
+          }
+        }
+      }
+    });
+  };
+}
+initYouTubeAudio();
+
+musicToggle.addEventListener('click', () => {
+  if (!ytReady || !ytPlayer) return;
+  if (musicPlaying) {
+    wantMusicAutoplay = false;
+    localStorage.setItem('axiom_music_muted', '1');
+    ytPlayer.pauseVideo();
+  } else {
+    wantMusicAutoplay = true;
+    localStorage.removeItem('axiom_music_muted');
+    ytPlayer.setVolume(Number(musicVolume.value));
+    ytPlayer.playVideo();
+  }
+});
+
+musicVolume.addEventListener('input', () => {
+  const v = Number(musicVolume.value);
+  localStorage.setItem('axiom_music_vol', String(v));
+  if (ytReady && ytPlayer) {
+    ytPlayer.setVolume(v);
+  }
+});
 
 const params = new URLSearchParams(window.location.search);
 const savedName = localStorage.getItem('axiom_scholar_name') || '';
@@ -128,6 +209,10 @@ loginForm.addEventListener('submit', (e) => {
 
   loginOverlay.classList.add('hidden');
   document.getElementById('cmd-input').focus();
+  if (wantMusicAutoplay && ytReady && ytPlayer) {
+    ytPlayer.setVolume(Number(musicVolume.value));
+    ytPlayer.playVideo();
+  }
   connect(scholarName, wsUrl);
 });
 

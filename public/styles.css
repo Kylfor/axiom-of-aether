@@ -238,6 +238,39 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   color: var(--crimson);
 }
 
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.audio-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.music-active {
+  border-color: rgba(226, 184, 102, 0.45);
+  color: var(--amber);
+}
+
+#music-volume {
+  width: 68px;
+  accent-color: var(--amber);
+  cursor: pointer;
+}
+
+.yt-audio-mount {
+  position: fixed;
+  left: -9999px;
+  top: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
 .icon-inline {
   display: inline-flex;
   width: 14px;
