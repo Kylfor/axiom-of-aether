@@ -83,23 +83,20 @@
       </section>
     </aside>
 
-    <!-- Center Column: MUD Terminal & Command Prompt -->
-    <section class="panel center-panel" aria-label="Observatory Terminal">
-      <div id="terminal-log" class="terminal-log" role="log" aria-live="polite"></div>
-
-      <div class="quick-bar">
-        <button type="button" class="quick-chip" data-quick="look">look</button>
-        <button type="button" class="quick-chip" data-quick="who">who</button>
-        <button type="button" class="quick-chip" data-quick="help">help</button>
-        <button type="button" class="quick-chip" data-quick="north">north</button>
-        <button type="button" class="quick-chip" data-quick="south">south</button>
-        <button type="button" class="quick-chip" data-quick="east">east</button>
-        <button type="button" class="quick-chip" data-quick="west">west</button>
+    <!-- Center Column: 2D Pixel-Art World Canvas, Spell Hotbar & Log -->
+    <section class="panel center-panel" aria-label="Observatory World">
+      <div class="canvas-stage">
+        <canvas id="world-canvas"></canvas>
+        <div class="controls-hint">WASD / Click: Walk &nbsp;·&nbsp; E: Interact &nbsp;·&nbsp; 1–8: Cast Spell</div>
       </div>
+
+      <div id="spell-hotbar" class="spell-hotbar" aria-label="Spell Hotbar"></div>
+
+      <div id="terminal-log" class="terminal-log" role="log" aria-live="polite"></div>
 
       <form id="cmd-form" class="cmd-form">
         <span class="cmd-prompt">&gt;</span>
-        <input id="cmd-input" type="text" autocomplete="off" placeholder="Type command (e.g. observe isothermal_brazier, help)..." />
+        <input id="cmd-input" type="text" autocomplete="off" placeholder="Command or chat (/say, help, observe, hypothesize)..." />
         <button type="submit" class="btn-send">Execute</button>
       </form>
     </section>

@@ -1,6 +1,5 @@
 /**
- * Local Observatory Mode engine (fallback when no live WebSocket server is connected,
- * e.g., when previewing on GitHub Pages before deploying the Node.js backend).
+ * Local Observatory Mode 2D engine (fallback when no live WebSocket server is connected).
  */
 
 export const LOCAL_LAWS = {
@@ -55,22 +54,22 @@ export const LOCAL_LAWS = {
 };
 
 export const LOCAL_SPELLS = {
-  thermal_inversion: { id: 'thermal_inversion', name: 'Thermal Inversion', lawId: 'thermodynamics_1', discipline: 'Thermodynamics', manaCost: 12, power: 24, description: 'Reverses local entropy flow, flash-freezing molten conduits or destabilizing thermal anomalies.' },
-  enthalpy_surge: { id: 'enthalpy_surge', name: 'Enthalpy Surge', lawId: 'thermodynamics_1', discipline: 'Thermodynamics', manaCost: 18, power: 36, description: 'Releases stored latent heat in a focused exothermic wave.' },
-  inductive_arc: { id: 'inductive_arc', name: 'Inductive Arc', lawId: 'faraday_induction', discipline: 'Electromagnetism', manaCost: 14, power: 28, description: 'Channels a high-voltage discharge along induced magnetic field lines.' },
-  lorentz_shield: { id: 'lorentz_shield', name: 'Lorentz Shield', lawId: 'faraday_induction', discipline: 'Electromagnetism', manaCost: 15, power: 0, shield: 25, description: 'Generates a deflecting magnetic barrier that redirects charged projectiles.' },
-  phase_shift: { id: 'phase_shift', name: 'Phase Shift', lawId: 'wave_superposition', discipline: 'Wave Optics & Quantum', manaCost: 16, power: 22, description: 'Shifts your wavefunction out of phase with solid barriers and decoherent entities.' },
-  refractive_mirage: { id: 'refractive_mirage', name: 'Refractive Mirage', lawId: 'wave_superposition', discipline: 'Wave Optics & Quantum', manaCost: 14, power: 0, shield: 22, description: 'Bends incident light around you using a steep refractive gradient.' },
-  catalytic_transmute: { id: 'catalytic_transmute', name: 'Catalytic Transmute', lawId: 'stoichiometric_resonance', discipline: 'Alchemical Chemistry', manaCost: 16, power: 30, description: 'Accelerates molecular rearrangement, neutralizing unstable compounds and anomalies.' },
-  buffer_ward: { id: 'buffer_ward', name: 'Buffer Ward', lawId: 'stoichiometric_resonance', discipline: 'Alchemical Chemistry', manaCost: 12, power: 0, heal: 28, description: 'Restores physiological equilibrium, recovering 28 Vitality.' }
+  thermal_inversion: { id: 'thermal_inversion', name: 'Thermal Inversion', lawId: 'thermodynamics_1', discipline: 'Thermodynamics', color: '#56d4c8', manaCost: 12, power: 24, description: 'Reverses local entropy flow, flash-freezing molten conduits or destabilizing thermal anomalies.' },
+  enthalpy_surge: { id: 'enthalpy_surge', name: 'Enthalpy Surge', lawId: 'thermodynamics_1', discipline: 'Thermodynamics', color: '#f4a261', manaCost: 18, power: 36, description: 'Releases stored latent heat in a focused exothermic wave.' },
+  inductive_arc: { id: 'inductive_arc', name: 'Inductive Arc', lawId: 'faraday_induction', discipline: 'Electromagnetism', color: '#64b5f6', manaCost: 14, power: 28, description: 'Channels a high-voltage discharge along induced magnetic field lines.' },
+  lorentz_shield: { id: 'lorentz_shield', name: 'Lorentz Shield', lawId: 'faraday_induction', discipline: 'Electromagnetism', color: '#90caf9', manaCost: 15, power: 0, shield: 25, description: 'Generates a deflecting magnetic barrier that redirects charged projectiles.' },
+  phase_shift: { id: 'phase_shift', name: 'Phase Shift', lawId: 'wave_superposition', discipline: 'Wave Optics & Quantum', color: '#ce93d8', manaCost: 16, power: 22, description: 'Shifts your wavefunction out of phase with solid barriers and decoherent entities.' },
+  refractive_mirage: { id: 'refractive_mirage', name: 'Refractive Mirage', lawId: 'wave_superposition', discipline: 'Wave Optics & Quantum', color: '#80deea', manaCost: 14, power: 0, shield: 22, description: 'Bends incident light around you using a steep refractive gradient.' },
+  catalytic_transmute: { id: 'catalytic_transmute', name: 'Catalytic Transmute', lawId: 'stoichiometric_resonance', discipline: 'Alchemical Chemistry', color: '#81c784', manaCost: 16, power: 30, description: 'Accelerates molecular rearrangement, neutralizing unstable compounds and anomalies.' },
+  buffer_ward: { id: 'buffer_ward', name: 'Buffer Ward', lawId: 'stoichiometric_resonance', discipline: 'Alchemical Chemistry', color: '#a5d6a7', manaCost: 12, power: 0, heal: 28, description: 'Restores physiological equilibrium, recovering 28 Vitality.' }
 };
 
 export const LOCAL_ITEMS = {
-  cryo_salt: { id: 'cryo_salt', name: 'Cryo-Salt Crystal', description: 'Endothermic ammonium-aether salt that absorbs ambient thermal energy on dissolution.' },
-  copper_coil: { id: 'copper_coil', name: 'Wound Copper Coil', description: 'High-purity helical conductor for inducing electromotive mana currents.' },
-  quartz_prism: { id: 'quartz_prism', name: 'Birefringent Quartz Prism', description: 'Splits coherent aetheric beams into orthogonal polarization states.' },
-  platinum_mesh: { id: 'platinum_mesh', name: 'Platinum Catalyst Mesh', description: 'Inert metallic lattice that lowers reaction activation energy.' },
-  aether_vial: { id: 'aether_vial', name: 'Distilled Aether Vial', description: 'Restores 30 Mana when consumed (`use aether_vial`).', consumable: true, manaRestore: 30 }
+  cryo_salt: { id: 'cryo_salt', name: 'Cryo-Salt Crystal', color: '#56d4c8', description: 'Endothermic ammonium-aether salt that absorbs ambient thermal energy on dissolution.' },
+  copper_coil: { id: 'copper_coil', name: 'Wound Copper Coil', color: '#e29578', description: 'High-purity helical conductor for inducing electromotive mana currents.' },
+  quartz_prism: { id: 'quartz_prism', name: 'Birefringent Quartz Prism', color: '#ce93d8', description: 'Splits coherent aetheric beams into orthogonal polarization states.' },
+  platinum_mesh: { id: 'platinum_mesh', name: 'Platinum Catalyst Mesh', color: '#cfd8dc', description: 'Inert metallic lattice that lowers reaction activation energy.' },
+  aether_vial: { id: 'aether_vial', name: 'Distilled Aether Vial', color: '#64b5f6', description: 'Restores 30 Mana when consumed.', consumable: true, manaRestore: 30 }
 };
 
 export const LOCAL_ROOMS = {
@@ -79,17 +78,27 @@ export const LOCAL_ROOMS = {
     name: 'Grand Atrium of Axioms',
     coords: { x: 1, y: 1 },
     discipline: 'Hub',
-    description: 'Vaulted obsidian arches frame a suspended brass orrery ticking in silent harmony. Scholars gather around the central Axiom Plaque before venturing into the four experimental wings.',
+    floorTint: '#141a24',
+    spawn: { x: 12, y: 8 },
+    description: 'Vaulted obsidian arches frame a suspended brass orrery. Walk through the four portals to enter the experimental wings.',
     exits: { west: 'calorimetry', east: 'voltaic', north: 'optics', south: 'alchemy' },
+    portals: [
+      { dir: 'west', target: 'calorimetry', x: 1, y: 8, spawnX: 21, spawnY: 8, label: 'Calorimetry' },
+      { dir: 'east', target: 'voltaic', x: 22, y: 8, spawnX: 2, spawnY: 8, label: 'Voltaic' },
+      { dir: 'north', target: 'optics', x: 12, y: 1, spawnX: 12, spawnY: 13, label: 'Optics' },
+      { dir: 'south', target: 'alchemy', x: 12, y: 14, spawnX: 12, spawnY: 2, label: 'Alchemy' }
+    ],
     phenomena: {
       axiom_plaque: {
         id: 'axiom_plaque',
         name: 'The Axiom Plaque',
+        x: 12,
+        y: 5,
         observationText: 'Engraved theorem: "Magic is not exception—it is law not yet measured. Observe phenomena, formulate a hypothesis, and verify by experiment."',
         measurement: 'Baseline ambient aether density: 1.000 atm·ψ'
       }
     },
-    items: ['aether_vial'],
+    items: [{ id: 'aether_vial', x: 8, y: 10 }],
     anomaly: null
   },
   calorimetry: {
@@ -97,56 +106,74 @@ export const LOCAL_ROOMS = {
     name: 'Calorimetry Wing: Crucible Gallery',
     coords: { x: 0, y: 1 },
     discipline: 'Thermodynamics',
-    description: 'Rows of vacuum-jacketed crucibles glow amber along slate benches. Heat shimmer rises from an Isothermal Brazier while a heavy Entropy Pendulum swings over a frost-rimmed basin.',
+    floorTint: '#1b1617',
+    spawn: { x: 20, y: 8 },
+    description: 'Vacuum-jacketed crucibles glow amber along slate benches beside an Isothermal Brazier and Entropy Pendulum.',
     exits: { east: 'atrium' },
+    portals: [{ dir: 'east', target: 'atrium', x: 22, y: 8, spawnX: 2, spawnY: 8, label: 'Atrium' }],
     phenomena: {
-      isothermal_brazier: { id: 'isothermal_brazier', name: 'Isothermal Brazier', observationText: 'Flame temperature holds steady at 720 K even as surrounding air cools. Heat flux radiates outward at ΔQ/Δt = +420 J/s.', measurement: 'Thermal gradient ΔT = +420 K at 1.2 m' },
-      entropy_pendulum: { id: 'entropy_pendulum', name: 'Entropy Pendulum', observationText: 'Each swing loses 0.4% mechanical amplitude, warming the frost basin by an exact equivalent in joules.', measurement: 'Mechanical-to-thermal conversion efficiency: 99.6%' }
+      isothermal_brazier: { id: 'isothermal_brazier', name: 'Isothermal Brazier', x: 6, y: 5, observationText: 'Flame temperature holds steady at 720 K even as surrounding air cools. Heat flux radiates outward at ΔQ/Δt = +420 J/s.', measurement: 'Thermal gradient ΔT = +420 K at 1.2 m' },
+      entropy_pendulum: { id: 'entropy_pendulum', name: 'Entropy Pendulum', x: 14, y: 11, observationText: 'Each swing loses 0.4% mechanical amplitude, warming the frost basin by an exact equivalent in joules.', measurement: 'Mechanical-to-thermal conversion efficiency: 99.6%' }
     },
-    items: ['cryo_salt', 'aether_vial'],
-    anomaly: { id: 'thermal_eddy', name: 'Unstable Thermal Eddy', maxHp: 55, hp: 55, weakness: 'Thermodynamics', description: 'A whirling vortex of superheated plasma and flash-frozen vapor.' }
+    items: [{ id: 'cryo_salt', x: 5, y: 11 }, { id: 'aether_vial', x: 16, y: 4 }],
+    anomaly: { id: 'thermal_eddy', name: 'Unstable Thermal Eddy', x: 10, y: 8, maxHp: 55, hp: 55, weakness: 'Thermodynamics', color: '#f4a261', description: 'A whirling vortex of superheated plasma and flash-frozen vapor.' }
   },
   voltaic: {
     id: 'voltaic',
     name: 'Voltaic Spire: Faraday Rotunda',
     coords: { x: 2, y: 1 },
     discipline: 'Electromagnetism',
-    description: 'Copper busbars trace the circular walls. Blue corona discharge crackles between a spinning Lodestone Ring and a tall glass Voltaic Capacitor.',
+    floorTint: '#121926',
+    spawn: { x: 3, y: 8 },
+    description: 'Copper busbars trace the circular walls. Blue corona discharge crackles between a Lodestone Ring and Voltaic Capacitor.',
     exits: { west: 'atrium', north: 'observatory' },
+    portals: [
+      { dir: 'west', target: 'atrium', x: 1, y: 8, spawnX: 21, spawnY: 8, label: 'Atrium' },
+      { dir: 'north', target: 'observatory', x: 12, y: 1, spawnX: 12, spawnY: 13, label: 'Observatory' }
+    ],
     phenomena: {
-      lodestone_ring: { id: 'lodestone_ring', name: 'Spinning Lodestone Ring', observationText: 'Rotating magnetic dipoles sweep through the rotunda at 60 Hz, deflecting nearby iron filings into crisp field lines.', measurement: 'Magnetic flux density B = 2.4 Tesla' },
-      voltaic_capacitor: { id: 'voltaic_capacitor', name: 'Voltaic Capacitor', observationText: 'Potential spikes only while the magnetic flux changes; when the ring pauses, induced current drops immediately to zero.', measurement: 'Induced EMF ε = -dΦ/dt = 14.8 kV' }
+      lodestone_ring: { id: 'lodestone_ring', name: 'Spinning Lodestone Ring', x: 7, y: 5, observationText: 'Rotating magnetic dipoles sweep through the rotunda at 60 Hz, deflecting nearby iron filings into crisp field lines.', measurement: 'Magnetic flux density B = 2.4 Tesla' },
+      voltaic_capacitor: { id: 'voltaic_capacitor', name: 'Voltaic Capacitor', x: 17, y: 10, observationText: 'Potential spikes only while the magnetic flux changes; when the ring pauses, induced current drops immediately to zero.', measurement: 'Induced EMF ε = -dΦ/dt = 14.8 kV' }
     },
-    items: ['copper_coil'],
-    anomaly: { id: 'arc_wisp', name: 'Rogue Arc-Wisp', maxHp: 60, hp: 60, weakness: 'Electromagnetism', description: 'A crackling sphere of ionized mana discharging erratically.' }
+    items: [{ id: 'copper_coil', x: 18, y: 5 }],
+    anomaly: { id: 'arc_wisp', name: 'Rogue Arc-Wisp', x: 12, y: 8, maxHp: 60, hp: 60, weakness: 'Electromagnetism', color: '#64b5f6', description: 'A crackling sphere of ionized mana discharging erratically.' }
   },
   optics: {
     id: 'optics',
     name: 'Prism Vault: The Interferometer',
     coords: { x: 1, y: 0 },
     discipline: 'Wave Optics & Quantum',
-    description: 'Mirrored granite walls enclose an optical table bathed in cyan laser-like mana beams. A Double-Slit Monolith projects interference bands onto a Chromatic Lattice.',
+    floorTint: '#141726',
+    spawn: { x: 12, y: 12 },
+    description: 'Mirrored granite walls enclose an optical table bathed in cyan mana beams.',
     exits: { south: 'atrium', east: 'observatory' },
+    portals: [
+      { dir: 'south', target: 'atrium', x: 12, y: 14, spawnX: 12, spawnY: 2, label: 'Atrium' },
+      { dir: 'east', target: 'observatory', x: 22, y: 8, spawnX: 2, spawnY: 8, label: 'Observatory' }
+    ],
     phenomena: {
-      double_slit_monolith: { id: 'double_slit_monolith', name: 'Double-Slit Monolith', observationText: 'Single mana quanta fired one at a time still build a bright-and-dark interference pattern unless a detector measures which slit they traverse.', measurement: 'Fringe spacing Δy = 4.2 mm (λ = 532 nm)' },
-      chromatic_lattice: { id: 'chromatic_lattice', name: 'Chromatic Lattice', observationText: 'Incident beams split into coherent phase-locked pairs whose relative phase shifts by π/2 when passing through birefringent quartz.', measurement: 'Coherence length L_c = 18.5 m' }
+      double_slit_monolith: { id: 'double_slit_monolith', name: 'Double-Slit Monolith', x: 7, y: 5, observationText: 'Single mana quanta fired one at a time still build a bright-and-dark interference pattern unless a detector measures which slit they traverse.', measurement: 'Fringe spacing Δy = 4.2 mm (λ = 532 nm)' },
+      chromatic_lattice: { id: 'chromatic_lattice', name: 'Chromatic Lattice', x: 17, y: 5, observationText: 'Incident beams split into coherent phase-locked pairs whose relative phase shifts by π/2 when passing through birefringent quartz.', measurement: 'Coherence length L_c = 18.5 m' }
     },
-    items: ['quartz_prism'],
-    anomaly: { id: 'decoherent_shade', name: 'Decoherent Shade', maxHp: 65, hp: 65, weakness: 'Wave Optics & Quantum', description: 'A flickering silhouette existing in a blurred superposition of positions.' }
+    items: [{ id: 'quartz_prism', x: 6, y: 11 }],
+    anomaly: { id: 'decoherent_shade', name: 'Decoherent Shade', x: 12, y: 7, maxHp: 65, hp: 65, weakness: 'Wave Optics & Quantum', color: '#ce93d8', description: 'A flickering silhouette existing in a blurred superposition of positions.' }
   },
   alchemy: {
     id: 'alchemy',
     name: 'Titration Bay: Synthesis Lab',
     coords: { x: 1, y: 2 },
     discipline: 'Alchemical Chemistry',
-    description: 'Glassware coils above luminous burettes. In the center, an Equilibrium Vat shifts between emerald and violet beside a fine Catalyst Matrix.',
+    floorTint: '#111d1a',
+    spawn: { x: 12, y: 3 },
+    description: 'Glassware coils above luminous burettes beside an Equilibrium Vat and Catalyst Matrix.',
     exits: { north: 'atrium' },
+    portals: [{ dir: 'north', target: 'atrium', x: 12, y: 1, spawnX: 12, spawnY: 13, label: 'Atrium' }],
     phenomena: {
-      equilibrium_vat: { id: 'equilibrium_vat', name: 'Equilibrium Vat', observationText: 'Reagents oscillate until mixed in an exact 2:1 molar ratio, at which point precipitation halts in crystalline clarity.', measurement: 'Equilibrium constant K_eq = 1.8 × 10⁴' },
-      catalyst_matrix: { id: 'catalyst_matrix', name: 'Catalyst Matrix', observationText: 'Introducing a noble-metal surface accelerates reaction rate 400-fold without altering the final mass of the metal.', measurement: 'Activation barrier ΔE_a reduced by 64%' }
+      equilibrium_vat: { id: 'equilibrium_vat', name: 'Equilibrium Vat', x: 6, y: 9, observationText: 'Reagents oscillate until mixed in an exact 2:1 molar ratio, at which point precipitation halts in crystalline clarity.', measurement: 'Equilibrium constant K_eq = 1.8 × 10⁴' },
+      catalyst_matrix: { id: 'catalyst_matrix', name: 'Catalyst Matrix', x: 17, y: 9, observationText: 'Introducing a noble-metal surface accelerates reaction rate 400-fold without altering the final mass of the metal.', measurement: 'Activation barrier ΔE_a reduced by 64%' }
     },
-    items: ['platinum_mesh', 'aether_vial'],
-    anomaly: { id: 'acidic_ooze', name: 'Unbuffered Reagent Ooze', maxHp: 60, hp: 60, weakness: 'Alchemical Chemistry', description: 'A bubbling mass of hyper-reactive mana-solvent.' }
+    items: [{ id: 'platinum_mesh', x: 18, y: 5 }, { id: 'aether_vial', x: 6, y: 5 }],
+    anomaly: { id: 'acidic_ooze', name: 'Unbuffered Reagent Ooze', x: 12, y: 10, maxHp: 60, hp: 60, weakness: 'Alchemical Chemistry', color: '#81c784', description: 'A bubbling mass of hyper-reactive mana-solvent.' }
   },
   observatory: {
     id: 'observatory',
@@ -154,12 +181,18 @@ export const LOCAL_ROOMS = {
     coords: { x: 2, y: 0 },
     discipline: 'Synthesis',
     requiresLawsCount: 2,
-    description: 'Beneath a retractable star-dome, the Great Aetheric Telescope tracks orbital mana tides. Brass resonance pillars await scholars who have comprehended multiple laws.',
+    floorTint: '#151324',
+    spawn: { x: 12, y: 12 },
+    description: 'Beneath a retractable star-dome, the Great Aetheric Telescope tracks orbital mana tides.',
     exits: { south: 'voltaic', west: 'optics' },
+    portals: [
+      { dir: 'south', target: 'voltaic', x: 12, y: 14, spawnX: 12, spawnY: 2, label: 'Voltaic' },
+      { dir: 'west', target: 'optics', x: 1, y: 8, spawnX: 21, spawnY: 8, label: 'Optics' }
+    ],
     phenomena: {
-      aetheric_telescope: { id: 'aetheric_telescope', name: 'Great Aetheric Telescope', observationText: 'Deep-space spectra reveal that stellar fusion and arcane resonance obey identical harmonic constants.', measurement: 'Cosmic Convergence Index: Ready for multi-law resonance' }
+      aetheric_telescope: { id: 'aetheric_telescope', name: 'Great Aetheric Telescope', x: 12, y: 6, observationText: 'Deep-space spectra reveal that stellar fusion and arcane resonance obey identical harmonic constants.', measurement: 'Cosmic Convergence Index: Ready for multi-law resonance' }
     },
-    items: ['aether_vial'],
+    items: [{ id: 'aether_vial', x: 16, y: 10 }],
     anomaly: null
   }
 };
@@ -181,13 +214,15 @@ function findKey(obj, q) {
   const n = norm(q);
   if (obj[n]) return n;
   for (const [k, v] of Object.entries(obj)) {
-    if (k.includes(n) || norm(v.name).includes(n)) return k;
+    if (k.includes(n) || norm(v.name).includes(n)) return keyOr(k);
   }
   return null;
 }
 
+function keyOr(k) { return k; }
+
 export function createLocalEngine(name, emit) {
-  const storageKey = `axiom_aether_local_${name.toLowerCase()}`;
+  const storageKey = `axiom_aether_local2d_${name.toLowerCase()}`;
   let saved = null;
   try {
     saved = JSON.parse(localStorage.getItem(storageKey) || 'null');
@@ -199,6 +234,9 @@ export function createLocalEngine(name, emit) {
     id: name.toLowerCase(),
     name,
     room: 'atrium',
+    x: LOCAL_ROOMS.atrium.spawn.x,
+    y: LOCAL_ROOMS.atrium.spawn.y,
+    facing: 'down',
     hp: 100,
     maxHp: 100,
     mana: 60,
@@ -214,8 +252,8 @@ export function createLocalEngine(name, emit) {
   };
 
   const npcs = [
-    { id: 'lyra_npc', name: 'Scholar Lyra', room: 'calorimetry', rank: 'Senior Fellow', lawsCount: 3 },
-    { id: 'tesla_npc', name: 'Fellow Kael', room: 'atrium', rank: 'Experimentalist', lawsCount: 2 }
+    { id: 'lyra_npc', name: 'Scholar Lyra', room: 'calorimetry', x: 15, y: 7, facing: 'left', rank: 'Senior Fellow', lawsCount: 3 },
+    { id: 'tesla_npc', name: 'Fellow Kael', room: 'atrium', x: 15, y: 9, facing: 'down', rank: 'Experimentalist', lawsCount: 2 }
   ];
 
   const discoveries = [
@@ -223,17 +261,13 @@ export function createLocalEngine(name, emit) {
   ];
 
   function save() {
-    try {
-      localStorage.setItem(storageKey, JSON.stringify(player));
-    } catch {
-      // ignore quota errors
-    }
+    try { localStorage.setItem(storageKey, JSON.stringify(player)); } catch {}
   }
 
   function buildRoom(roomId) {
     const r = LOCAL_ROOMS[roomId];
     const playersHere = [
-      { id: player.id, name: player.name, room: player.room, rank: getRank(player.xp), lawsCount: player.laws.length },
+      { id: player.id, name: player.name, room: player.room, x: player.x, y: player.y, facing: player.facing, rank: getRank(player.xp), lawsCount: player.laws.length },
       ...npcs.filter((n) => n.room === roomId)
     ];
     return {
@@ -241,10 +275,12 @@ export function createLocalEngine(name, emit) {
       name: r.name,
       coords: r.coords,
       discipline: r.discipline,
+      floorTint: r.floorTint,
       description: r.description,
       exits: r.exits,
+      portals: r.portals,
       phenomena: Object.values(r.phenomena),
-      items: r.items.map((id) => LOCAL_ITEMS[id]).filter(Boolean),
+      items: r.items.map((it) => ({ ...LOCAL_ITEMS[it.id], x: it.x, y: it.y })).filter((x) => x.id),
       anomaly: r.anomaly ? { ...r.anomaly, active: r.anomaly.hp > 0 } : null,
       playersHere
     };
@@ -286,6 +322,87 @@ export function createLocalEngine(name, emit) {
         items: LOCAL_ITEMS
       }
     });
+
+    // Gentle local NPC & anomaly movement
+    setInterval(() => {
+      for (const n of npcs) {
+        if (Math.random() < 0.5) {
+          n.x = Math.max(4, Math.min(20, n.x + (Math.random() - 0.5) * 1.4));
+          n.y = Math.max(4, Math.min(12, n.y + (Math.random() - 0.5) * 1.4));
+          if (n.room === player.room) {
+            emit({ type: 'player_pos', id: n.id, x: n.x, y: n.y, facing: n.facing });
+          }
+        }
+      }
+      const r = LOCAL_ROOMS[player.room];
+      if (r.anomaly?.hp > 0 && Math.random() < 0.6) {
+        r.anomaly.x = Math.max(3, Math.min(20, r.anomaly.x + (Math.random() - 0.5) * 1.2));
+        r.anomaly.y = Math.max(3, Math.min(12, r.anomaly.y + (Math.random() - 0.5) * 1.2));
+        emit({ type: 'anomaly_pos', x: r.anomaly.x, y: r.anomaly.y, hp: r.anomaly.hp, maxHp: r.anomaly.maxHp });
+      }
+    }, 1000);
+  }
+
+  function movePos(x, y, facing) {
+    player.x = x;
+    player.y = y;
+    player.facing = facing || player.facing;
+    const room = LOCAL_ROOMS[player.room];
+    const portal = room.portals.find((p) => Math.hypot(p.x - x, p.y - y) < 0.85);
+    if (portal) {
+      move(portal.dir, { x: portal.spawnX, y: portal.spawnY });
+    } else {
+      save();
+    }
+  }
+
+  function castPos(spellId, targetX, targetY) {
+    const spell = LOCAL_SPELLS[spellId];
+    if (!spell) return;
+    if (player.mana < spell.manaCost) return log('error', `Need ${spell.manaCost} Mana (have ${player.mana}).`);
+    player.mana -= spell.manaCost;
+    const room = LOCAL_ROOMS[player.room];
+
+    if (spell.heal) {
+      player.hp = Math.min(player.maxHp, player.hp + spell.heal);
+      save();
+      emit({ type: 'spell_fx', casterId: player.id, spellId, color: spell.color, fromX: player.x, fromY: player.y, toX: player.x, toY: player.y, label: `+${spell.heal} VIT` });
+      log('spell', `Cast ${spell.name}, restoring ${spell.heal} Vitality.`);
+      return sync();
+    }
+    if (spell.shield) {
+      player.shield = Math.min(50, player.shield + spell.shield);
+      save();
+      emit({ type: 'spell_fx', casterId: player.id, spellId, color: spell.color, fromX: player.x, fromY: player.y, toX: player.x, toY: player.y, label: `+${spell.shield} SHLD` });
+      log('spell', `Cast ${spell.name}, raising ${player.shield} Shield.`);
+      return sync();
+    }
+    if (!room.anomaly || room.anomaly.hp <= 0) {
+      save();
+      emit({ type: 'spell_fx', casterId: player.id, spellId, color: spell.color, fromX: player.x, fromY: player.y, toX: targetX ?? player.x + 2, toY: targetY ?? player.y });
+      log('spell', `Cast ${spell.name} into the ambient aether.`);
+      return sync();
+    }
+
+    const isWeak = room.anomaly.weakness === spell.discipline;
+    const dmg = isWeak ? Math.round(spell.power * 1.5) : spell.power;
+    room.anomaly.hp = Math.max(0, room.anomaly.hp - dmg);
+    emit({ type: 'spell_fx', casterId: player.id, spellId, color: spell.color, fromX: player.x, fromY: player.y, toX: room.anomaly.x, toY: room.anomaly.y, label: `-${dmg}${isWeak ? '!' : ''}` });
+    let msg = `Cast ${spell.name} on ${room.anomaly.name} for ${dmg} resonance!`;
+    if (room.anomaly.hp <= 0) {
+      player.xp += 35;
+      player.shards += 15;
+      msg += ` ${room.anomaly.name} stabilized! (+35 XP, +15 Shards)`;
+      setTimeout(() => { room.anomaly.hp = room.anomaly.maxHp; sync(); }, 25000);
+    } else {
+      const absorbed = Math.min(player.shield, 12);
+      player.shield -= absorbed;
+      player.hp = Math.max(10, player.hp - (12 - absorbed));
+      msg += ` (${room.anomaly.name} HP: ${room.anomaly.hp}/${room.anomaly.maxHp})`;
+    }
+    save();
+    log('spell', msg);
+    sync();
   }
 
   function command(raw) {
@@ -301,7 +418,7 @@ export function createLocalEngine(name, emit) {
 
     switch (cmd) {
       case 'help':
-        log('system', 'Commands: look | n/s/e/w | observe <target> | hypothesize <law> | experiment <target> with <item> | cast <spell> | take <item> | use <item> | rest | say <msg> | who');
+        log('system', 'Controls: WASD/Arrows or Click to walk | E to interact | 1-8 to cast spells. Commands: look | n/s/e/w | observe <target> | hypothesize <law> | experiment <target> with <item> | cast <spell> | take <item> | use <item> | rest');
         break;
       case 'look':
       case 'l':
@@ -368,7 +485,7 @@ export function createLocalEngine(name, emit) {
       }
       case 'take':
       case 'get': {
-        const roomItems = Object.fromEntries(room.items.map((id) => [id, LOCAL_ITEMS[id]]));
+        const roomItems = Object.fromEntries(room.items.map((it) => [it.id, LOCAL_ITEMS[it.id]]));
         const key = findKey(roomItems, rest);
         if (!key) return log('error', `No "${rest}" here.`);
         if (!player.inventory.includes(key)) {
@@ -406,43 +523,7 @@ export function createLocalEngine(name, emit) {
         const learned = Object.fromEntries(player.spells.map((id) => [id, LOCAL_SPELLS[id]]));
         const key = findKey(learned, spellPart);
         if (!key) return log('error', `You haven't comprehended "${spellPart}".`);
-        const spell = LOCAL_SPELLS[key];
-        if (player.mana < spell.manaCost) return log('error', `Need ${spell.manaCost} Mana (have ${player.mana}).`);
-        player.mana -= spell.manaCost;
-        if (spell.heal) {
-          player.hp = Math.min(player.maxHp, player.hp + spell.heal);
-          save();
-          log('spell', `Cast ${spell.name}, restoring ${spell.heal} Vitality.`);
-          return sync();
-        }
-        if (spell.shield) {
-          player.shield = Math.min(50, player.shield + spell.shield);
-          save();
-          log('spell', `Cast ${spell.name}, raising ${player.shield} Shield.`);
-          return sync();
-        }
-        if (!room.anomaly || room.anomaly.hp <= 0) {
-          save();
-          log('spell', `Cast ${spell.name} into the ambient aether.`);
-          return sync();
-        }
-        const dmg = room.anomaly.weakness === spell.discipline ? Math.round(spell.power * 1.5) : spell.power;
-        room.anomaly.hp = Math.max(0, room.anomaly.hp - dmg);
-        let msg = `Cast ${spell.name} on ${room.anomaly.name} for ${dmg} resonance!`;
-        if (room.anomaly.hp <= 0) {
-          player.xp += 35;
-          player.shards += 15;
-          msg += ` ${room.anomaly.name} stabilized! (+35 XP, +15 Shards)`;
-          setTimeout(() => { room.anomaly.hp = room.anomaly.maxHp; sync(); }, 25000);
-        } else {
-          const absorbed = Math.min(player.shield, 12);
-          player.shield -= absorbed;
-          player.hp = Math.max(10, player.hp - (12 - absorbed));
-          msg += ` (${room.anomaly.name} HP: ${room.anomaly.hp}/${room.anomaly.maxHp})`;
-        }
-        save();
-        log('spell', msg);
-        sync();
+        castPos(key);
         break;
       }
       case 'say':
@@ -457,15 +538,20 @@ export function createLocalEngine(name, emit) {
     }
   }
 
-  function move(dir) {
+  function move(dir, customSpawn = null) {
     const cur = LOCAL_ROOMS[player.room];
     const nextId = cur.exits[dir];
     if (!nextId) return log('error', `No passage ${dir}.`);
     const next = LOCAL_ROOMS[nextId];
     if (next.requiresLawsCount && player.laws.length < next.requiresLawsCount) {
+      player.x = cur.spawn.x;
+      player.y = cur.spawn.y;
+      sync();
       return log('error', `${next.name} requires ${next.requiresLawsCount} comprehended laws.`);
     }
     player.room = nextId;
+    player.x = customSpawn?.x ?? next.spawn.x;
+    player.y = customSpawn?.y ?? next.spawn.y;
     save();
     log('room', `Entered [${next.name}] — ${next.description}`);
     sync();
@@ -475,5 +561,5 @@ export function createLocalEngine(name, emit) {
     emit({ type: 'chat', channel, sender: player.name, text, ts: Date.now() });
   }
 
-  return { start, command, chat };
+  return { start, command, chat, movePos, castPos };
 }

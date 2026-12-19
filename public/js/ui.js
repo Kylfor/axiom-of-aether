@@ -17,6 +17,7 @@ export function createUI(handlers) {
     mapGrid: document.getElementById('map-grid'),
     apparatusList: document.getElementById('apparatus-list'),
     terminalLog: document.getElementById('terminal-log'),
+    spellHotbar: document.getElementById('spell-hotbar'),
     cmdForm: document.getElementById('cmd-form'),
     cmdInput: document.getElementById('cmd-input'),
     tabNotebook: document.getElementById('tab-notebook'),
@@ -298,6 +299,36 @@ export function createUI(handlers) {
     el.tabScholars.querySelector('#discovery-list').innerHTML = discHtml;
   }
 
+  function renderHotbar() {
+    const { player, catalog } = latestState;
+    if (!player || !catalog || !el.spellHotbar) return;
+    const slots = [];
+    for (let i = 0; i < 8; i++) {
+      const spellId = player.spells?.[i];
+      const spell = spellId ? catalog.spells[spellId] : null;
+      if (spell) {
+        slots.push(`
+          <button type="button" class="hotbar-slot" data-cast="${escapeHtml(spell.id)}" title="${escapeHtml(spell.name)}: ${escapeHtml(spell.description)}">
+            <span class="hotbar-key">${i + 1}</span>
+            <span class="hotbar-name">${escapeHtml(spell.name.split(' ')[0])}</span>
+            <span class="hotbar-cost">${spell.manaCost} MP</span>
+          </button>
+        `);
+      } else {
+        slots.push(`
+          <button type="button" class="hotbar-slot" disabled>
+            <span class="hotbar-key">${i + 1}</span>
+            <span class="hotbar-name">—</span>
+          </button>
+        `);
+      }
+    }
+    el.spellHotbar.innerHTML = slots.join('');
+    el.spellHotbar.querySelectorAll('[data-cast]').forEach((btn) => {
+      btn.addEventListener('click', () => handlers.castSpell(btn.getAttribute('data-cast')));
+    });
+  }
+
   function updateState(payload) {
     if (payload.catalog) latestState.catalog = payload.catalog;
     if (payload.player) latestState.player = payload.player;
@@ -318,6 +349,7 @@ export function createUI(handlers) {
 
     renderMap();
     renderApparatus();
+    renderHotbar();
     renderNotebook();
     renderSatchel();
     renderScholars();

@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { WebSocketServer } from 'ws';
-import { ROOMS, LAWS, SPELLS, ITEMS } from './world.js';
+import { ROOMS, LAWS, SPELLS, ITEMS, MAP_WIDTH, MAP_HEIGHT } from './world.js';
 import { loadState, saveState } from './persistence.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -29,6 +29,8 @@ for (const [roomId, room] of Object.entries(ROOMS)) {
   if (room.anomaly) {
     roomAnomalies[roomId] = {
       ...room.anomaly,
+      spawnX: room.anomaly.x,
+      spawnY: room.anomaly.y,
       hp: room.anomaly.maxHp,
       respawnAt: 0,
       contributors: new Set()
@@ -49,6 +51,9 @@ function createDefaultPlayer(name) {
     id: name.toLowerCase(),
     name,
     room: 'atrium',
+    x: ROOMS.atrium.spawn.x,
+    y: ROOMS.atrium.spawn.y,
+    facing: 'down',
     hp: 100,
     maxHp: 100,
     mana: 60,
@@ -64,15 +69,31 @@ function createDefaultPlayer(name) {
   };
 }
 
+function ensurePlayerCoords(p) {
+  if (typeof p.x !== 'number' || typeof p.y !== 'number') {
+    const r = ROOMS[p.room] || ROOMS.atrium;
+    p.x = r.spawn.x;
+    p.y = r.spawn.y;
+    p.facing = 'down';
+  }
+  return p;
+}
+
 function getOnlinePlayers() {
   const list = [];
   for (const [, meta] of clients.entries()) {
     const p = state.players[meta.playerId];
     if (p) {
+      ensurePlayerCoords(p);
       list.push({
         id: p.id,
         name: p.name,
         room: p.room,
+        x: p.x,
+        y: p.y,
+        facing: p.facing || 'down',
+        hp: p.hp,
+        maxHp: p.maxHp,
         rank: getRank(p.xp),
         lawsCount: p.laws.length
       });
@@ -89,12 +110,17 @@ function getRoomPayload(roomId) {
   if (anomalyState) {
     if (anomalyState.hp <= 0 && anomalyState.respawnAt && now >= anomalyState.respawnAt) {
       anomalyState.hp = anomalyState.maxHp;
+      anomalyState.x = anomalyState.spawnX;
+      anomalyState.y = anomalyState.spawnY;
       anomalyState.respawnAt = 0;
       anomalyState.contributors.clear();
     }
     anomaly = {
       id: anomalyState.id,
       name: anomalyState.name,
+      x: anomalyState.x,
+      y: anomalyState.y,
+      color: anomalyState.color,
       hp: anomalyState.hp,
       maxHp: anomalyState.maxHp,
       weakness: anomalyState.weakness,
@@ -109,10 +135,12 @@ function getRoomPayload(roomId) {
     name: room.name,
     coords: room.coords,
     discipline: room.discipline,
+    floorTint: room.floorTint,
     description: room.description,
     exits: room.exits,
+    portals: room.portals,
     phenomena: Object.values(room.phenomena),
-    items: room.items.map((id) => ITEMS[id]).filter(Boolean),
+    items: room.items.map((it) => ({ ...ITEMS[it.id], x: it.x, y: it.y })).filter((x) => x.id),
     anomaly,
     playersHere
   };
@@ -142,6 +170,7 @@ function broadcastRoom(roomId, payload, excludeWs = null) {
 }
 
 function sendSync(ws, player) {
+  ensurePlayerCoords(player);
   send(ws, {
     type: 'sync',
     player: { ...player, rank: getRank(player.xp) },
@@ -170,6 +199,126 @@ function findMatchingKey(collection, query) {
   return null;
 }
 
+function castSpell(ws, player, spellKey, targetX = null, targetY = null) {
+  const spell = SPELLS[spellKey];
+  if (!spell) return;
+  if (player.mana < spell.manaCost) {
+    logToPlayer(ws, 'error', `Not enough Mana (${player.mana}/${spell.manaCost}). Rest in the Atrium or use an Aether Vial.`);
+    return;
+  }
+  player.mana -= spell.manaCost;
+
+  if (spell.heal) {
+    player.hp = Math.min(player.maxHp, player.hp + spell.heal);
+    saveState(state);
+    broadcastRoom(player.room, {
+      type: 'spell_fx',
+      casterId: player.id,
+      spellId: spell.id,
+      color: spell.color,
+      fromX: player.x,
+      fromY: player.y,
+      toX: player.x,
+      toY: player.y,
+      label: `+${spell.heal} VIT`
+    });
+    logToPlayer(ws, 'spell', `You cast ${spell.name}, restoring ${spell.heal} Vitality.`);
+    sendSync(ws, player);
+    return;
+  }
+  if (spell.shield) {
+    player.shield = Math.min(50, player.shield + spell.shield);
+    saveState(state);
+    broadcastRoom(player.room, {
+      type: 'spell_fx',
+      casterId: player.id,
+      spellId: spell.id,
+      color: spell.color,
+      fromX: player.x,
+      fromY: player.y,
+      toX: player.x,
+      toY: player.y,
+      label: `+${spell.shield} SHLD`
+    });
+    logToPlayer(ws, 'spell', `You cast ${spell.name}, raising a ${player.shield}-point protective field.`);
+    sendSync(ws, player);
+    return;
+  }
+
+  const anomalyState = roomAnomalies[player.room];
+  const tx = targetX ?? (anomalyState ? anomalyState.x : player.x + 2);
+  const ty = targetY ?? (anomalyState ? anomalyState.y : player.y);
+
+  if (!anomalyState || anomalyState.hp <= 0) {
+    saveState(state);
+    broadcastRoom(player.room, {
+      type: 'spell_fx',
+      casterId: player.id,
+      spellId: spell.id,
+      color: spell.color,
+      fromX: player.x,
+      fromY: player.y,
+      toX: tx,
+      toY: ty
+    });
+    logToPlayer(ws, 'spell', `You cast ${spell.name} into the ambient aether.`);
+    sendSync(ws, player);
+    return;
+  }
+
+  const isWeakness = anomalyState.weakness === spell.discipline;
+  const dmg = isWeakness ? Math.round(spell.power * 1.5) : spell.power;
+  anomalyState.hp = Math.max(0, anomalyState.hp - dmg);
+  anomalyState.contributors.add(player.id);
+
+  broadcastRoom(player.room, {
+    type: 'spell_fx',
+    casterId: player.id,
+    spellId: spell.id,
+    color: spell.color,
+    fromX: player.x,
+    fromY: player.y,
+    toX: anomalyState.x,
+    toY: anomalyState.y,
+    label: `-${dmg}${isWeakness ? '!' : ''}`
+  });
+
+  let msg = `You cast ${spell.name} on ${anomalyState.name} for ${dmg} resonance${isWeakness ? ' (Resonant Weakness!)' : ''}!`;
+  if (anomalyState.hp <= 0) {
+    anomalyState.respawnAt = Date.now() + 45000;
+    for (const contributorId of anomalyState.contributors) {
+      const p = state.players[contributorId];
+      if (p) {
+        p.xp += 35;
+        p.shards += 15;
+      }
+    }
+    msg += ` ${anomalyState.name} is stabilized! (+35 XP, +15 Shards)`;
+    broadcastRoom(
+      player.room,
+      {
+        type: 'log',
+        kind: 'success',
+        text: `${player.name} stabilized ${anomalyState.name}! Contributing scholars gain +35 XP & +15 Shards.`,
+        ts: Date.now()
+      },
+      ws
+    );
+  } else {
+    const rawCounter = 12;
+    const absorbed = Math.min(player.shield, rawCounter);
+    player.shield -= absorbed;
+    const hpLoss = rawCounter - absorbed;
+    player.hp = Math.max(10, player.hp - hpLoss);
+    msg += ` (${anomalyState.name} HP: ${anomalyState.hp}/${anomalyState.maxHp})`;
+  }
+
+  saveState(state);
+  logToPlayer(ws, 'spell', msg);
+  sendSync(ws, player);
+  broadcastRoom(player.room, { type: 'room_update', room: getRoomPayload(player.room) }, ws);
+}
+
 function handleCommand(ws, player, raw) {
   const trimmed = (raw || '').trim();
   if (!trimmed) return;
@@ -180,14 +329,8 @@ function handleCommand(ws, player, raw) {
   const room = ROOMS[player.room];
 
   const dirAliases = {
-    n: 'north',
-    s: 'south',
-    e: 'east',
-    w: 'west',
-    north: 'north',
-    south: 'south',
-    east: 'east',
-    west: 'west'
+    n: 'north', s: 'south', e: 'east', w: 'west',
+    north: 'north', south: 'south', east: 'east', west: 'west'
   };
 
   if (dirAliases[cmd]) {
@@ -195,14 +338,13 @@ function handleCommand(ws, player, raw) {
   }
 
   switch (cmd) {
-    case 'help': {
+    case 'help':
       logToPlayer(
         ws,
         'system',
-        'Commands: look | n/s/e/w (or move <dir>) | observe <target> | hypothesize <law> | experiment <target> [with <item>] | cast <spell> [on <target>] | take <item> | use <item> | rest | say <msg> | shout <msg> | who'
+        'Controls: WASD/Arrows or Click to move | E to interact | 1-8 to cast spells. Commands: look | n/s/e/w | observe <target> | hypothesize <law> | experiment <target> with <item> | cast <spell> | take <item> | use <item> | rest | say <msg> | shout <msg> | who'
       );
       break;
-    }
 
     case 'look':
     case 'l': {
@@ -226,7 +368,7 @@ function handleCommand(ws, player, raw) {
     case 'observe':
     case 'inspect': {
       if (!rest) {
-        logToPlayer(ws, 'error', 'Observe what? Try one of the phenomena in this room.');
+        logToPlayer(ws, 'error', 'Observe what?');
         return;
       }
       const phenKey = findMatchingKey(room.phenomena, rest);
@@ -253,7 +395,7 @@ function handleCommand(ws, player, raw) {
     case 'hypothesize':
     case 'hyp': {
       if (!rest) {
-        logToPlayer(ws, 'error', 'Specify a law to hypothesize (check your Lab Notebook for available theorems).');
+        logToPlayer(ws, 'error', 'Specify a law to hypothesize.');
         return;
       }
       const lawKey = findMatchingKey(LAWS, rest);
@@ -301,7 +443,6 @@ function handleCommand(ws, player, raw) {
         return;
       }
 
-      // Find matching law for this room/target
       const law = Object.values(LAWS).find(
         (l) => l.experimentRoom === player.room && l.experimentTarget === phenKey
       );
@@ -339,7 +480,6 @@ function handleCommand(ws, player, raw) {
         return;
       }
 
-      // Success! Unlock law and spells
       player.laws.push(law.id);
       for (const spellId of law.unlocksSpells) {
         if (!player.spells.includes(spellId)) {
@@ -385,7 +525,7 @@ function handleCommand(ws, player, raw) {
         logToPlayer(ws, 'error', 'Take what?');
         return;
       }
-      const roomItemsObj = Object.fromEntries(room.items.map((id) => [id, ITEMS[id]]));
+      const roomItemsObj = Object.fromEntries(room.items.map((it) => [it.id, ITEMS[it.id]]));
       const itemKey = findMatchingKey(roomItemsObj, rest);
       if (!itemKey) {
         logToPlayer(ws, 'error', `There is no "${rest}" to collect here.`);
@@ -452,80 +592,11 @@ function handleCommand(ws, player, raw) {
         logToPlayer(ws, 'error', `You haven't comprehended a spell matching "${spellPart}".`);
         return;
       }
-      const spell = SPELLS[spellKey];
-      if (player.mana < spell.manaCost) {
-        logToPlayer(ws, 'error', `Not enough Mana (${player.mana}/${spell.manaCost}). Rest in the Atrium or use an Aether Vial.`);
-        return;
-      }
-      player.mana -= spell.manaCost;
-
-      if (spell.heal) {
-        player.hp = Math.min(player.maxHp, player.hp + spell.heal);
-        saveState(state);
-        logToPlayer(ws, 'spell', `You cast ${spell.name}, restoring ${spell.heal} Vitality.`);
-        sendSync(ws, player);
-        return;
-      }
-      if (spell.shield) {
-        player.shield = Math.min(50, player.shield + spell.shield);
-        saveState(state);
-        logToPlayer(ws, 'spell', `You cast ${spell.name}, raising a ${player.shield}-point protective field.`);
-        sendSync(ws, player);
-        return;
-      }
-
-      const anomalyState = roomAnomalies[player.room];
-      if (!anomalyState || anomalyState.hp <= 0) {
-        saveState(state);
-        logToPlayer(ws, 'spell', `You cast ${spell.name} into the ambient aether—clean harmonic discharge, no active anomaly present.`);
-        sendSync(ws, player);
-        return;
-      }
-
-      const isWeakness = anomalyState.weakness === spell.discipline;
-      const dmg = isWeakness ? Math.round(spell.power * 1.5) : spell.power;
-      anomalyState.hp = Math.max(0, anomalyState.hp - dmg);
-      anomalyState.contributors.add(player.id);
-
-      let msg = `You cast ${spell.name} on ${anomalyState.name} for ${dmg} resonance${isWeakness ? ' (Resonant Weakness!)' : ''}!`;
-      if (anomalyState.hp <= 0) {
-        anomalyState.respawnAt = Date.now() + 45000;
-        for (const contributorId of anomalyState.contributors) {
-          const p = state.players[contributorId];
-          if (p) {
-            p.xp += 35;
-            p.shards += 15;
-          }
-        }
-        msg += ` ${anomalyState.name} is stabilized! (+35 XP, +15 Shards)`;
-        broadcastRoom(
-          player.room,
-          {
-            type: 'log',
-            kind: 'success',
-            text: `${player.name} stabilized ${anomalyState.name}! Contributing scholars gain +35 XP & +15 Shards.`,
-            ts: Date.now()
-          },
-          ws
-        );
-      } else {
-        // Anomaly counter-pulse
-        const rawCounter = 12;
-        const absorbed = Math.min(player.shield, rawCounter);
-        player.shield -= absorbed;
-        const hpLoss = rawCounter - absorbed;
-        player.hp = Math.max(10, player.hp - hpLoss);
-        msg += ` (${anomalyState.name} HP: ${anomalyState.hp}/${anomalyState.maxHp}; counter-pulse dealt ${hpLoss} dmg)`;
-      }
-
-      saveState(state);
-      logToPlayer(ws, 'spell', msg);
-      sendSync(ws, player);
-      broadcastRoom(player.room, { type: 'room_update', room: getRoomPayload(player.room) }, ws);
+      castSpell(ws, player, spellKey);
       break;
     }
 
-    case 'say': {
+    case 'say':
       if (!rest) return;
       broadcastRoom(player.room, {
         type: 'chat',
@@ -535,10 +606,9 @@ function handleCommand(ws, player, raw) {
         ts: Date.now()
       });
       break;
-    }
 
     case 'shout':
-    case 'global': {
+    case 'global':
       if (!rest) return;
       broadcastAll({
         type: 'chat',
@@ -548,7 +618,6 @@ function handleCommand(ws, player, raw) {
         ts: Date.now()
       });
       break;
-    }
 
     case 'who': {
       const online = getOnlinePlayers()
@@ -558,13 +627,12 @@ function handleCommand(ws, player, raw) {
       break;
     }
 
-    default: {
+    default:
       logToPlayer(ws, 'error', `Unknown command "${cmd}". Type "help" for available commands.`);
-    }
   }
 }
 
-function movePlayer(ws, player, dir) {
+function movePlayer(ws, player, dir, customSpawn = null) {
   const currentRoom = ROOMS[player.room];
   const nextRoomId = currentRoom.exits[dir];
   if (!nextRoomId) {
@@ -583,6 +651,8 @@ function movePlayer(ws, player, dir) {
 
   const oldRoomId = player.room;
   player.room = nextRoomId;
+  player.x = customSpawn?.x ?? nextRoom.spawn.x;
+  player.y = customSpawn?.y ?? nextRoom.spawn.y;
   saveState(state);
 
   broadcastRoom(
@@ -610,7 +680,7 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  let filePath = path.join(PUBLIC_DIR, urlPath === '/' ? 'index.html' : urlPath);
+  const filePath = path.join(PUBLIC_DIR, urlPath === '/' ? 'index.html' : urlPath);
   if (!filePath.startsWith(PUBLIC_DIR)) {
     res.writeHead(403);
     res.end('Forbidden');
@@ -649,7 +719,7 @@ wss.on('connection', (ws) => {
         state.players[id] = createDefaultPlayer(cleanName);
         saveState(state);
       }
-      const player = state.players[id];
+      const player = ensurePlayerCoords(state.players[id]);
       clients.set(ws, { playerId: id });
 
       send(ws, {
@@ -659,6 +729,7 @@ wss.on('connection', (ws) => {
         onlinePlayers: getOnlinePlayers(),
         discoveries: state.discoveries.slice(-12),
         catalog: {
+          mapSize: { width: MAP_WIDTH, height: MAP_HEIGHT },
           rooms: Object.fromEntries(
             Object.entries(ROOMS).map(([k, r]) => [
               k,
@@ -676,6 +747,7 @@ wss.on('connection', (ws) => {
         { type: 'log', kind: 'presence', text: `${player.name} joins the observatory.`, ts: Date.now() },
         ws
       );
+      broadcastRoom(player.room, { type: 'room_update', room: getRoomPayload(player.room) }, ws);
       broadcastAll({ type: 'online_update', onlinePlayers: getOnlinePlayers() }, ws);
       return;
     }
@@ -685,7 +757,31 @@ wss.on('connection', (ws) => {
     const player = state.players[meta.playerId];
     if (!player) return;
 
-    if (msg.type === 'command') {
+    if (msg.type === 'move_pos') {
+      const nx = Math.max(1, Math.min(MAP_WIDTH - 2, Number(msg.x)));
+      const ny = Math.max(1, Math.min(MAP_HEIGHT - 2, Number(msg.y)));
+      if (!Number.isFinite(nx) || !Number.isFinite(ny)) return;
+      player.x = nx;
+      player.y = ny;
+      player.facing = msg.facing || player.facing || 'down';
+
+      // Check portal trigger
+      const room = ROOMS[player.room];
+      const portal = room.portals.find((p) => Math.hypot(p.x - nx, p.y - ny) < 0.85);
+      if (portal) {
+        return movePlayer(ws, player, portal.dir, { x: portal.spawnX, y: portal.spawnY });
+      }
+
+      broadcastRoom(
+        player.room,
+        { type: 'player_pos', id: player.id, x: player.x, y: player.y, facing: player.facing },
+        ws
+      );
+    } else if (msg.type === 'cast_pos') {
+      if (player.spells.includes(msg.spellId)) {
+        castSpell(ws, player, msg.spellId, msg.targetX, msg.targetY);
+      }
+    } else if (msg.type === 'command') {
       handleCommand(ws, player, msg.raw);
     } else if (msg.type === 'chat') {
       const text = String(msg.text || '').trim().slice(0, 280);
@@ -710,13 +806,14 @@ wss.on('connection', (ws) => {
           text: `${player.name} disconnected.`,
           ts: Date.now()
         });
+        broadcastRoom(player.room, { type: 'room_update', room: getRoomPayload(player.room) });
       }
       broadcastAll({ type: 'online_update', onlinePlayers: getOnlinePlayers() });
     }
   });
 });
 
-// Passive mana regeneration every 10 seconds
+// Passive mana regeneration & gentle anomaly roaming
 setInterval(() => {
   let changed = false;
   for (const [ws, meta] of clients.entries()) {
@@ -729,6 +826,18 @@ setInterval(() => {
   }
   if (changed) saveState(state);
 }, 10000);
+
+setInterval(() => {
+  for (const [roomId, anom] of Object.entries(roomAnomalies)) {
+    if (anom.hp > 0 && Math.random() < 0.65) {
+      const dx = (Math.random() - 0.5) * 1.4;
+      const dy = (Math.random() - 0.5) * 1.4;
+      anom.x = Math.max(3, Math.min(MAP_WIDTH - 4, Number((anom.x + dx).toFixed(2))));
+      anom.y = Math.max(3, Math.min(MAP_HEIGHT - 4, Number((anom.y + dy).toFixed(2))));
+      broadcastRoom(roomId, { type: 'anomaly_pos', x: anom.x, y: anom.y, hp: anom.hp, maxHp: anom.maxHp });
+    }
+  }
+}, 900);
 
 server.listen(PORT, () => {
   console.log(`Axiom of Aether server running on http://localhost:${PORT}`);

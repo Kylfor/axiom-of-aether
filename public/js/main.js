@@ -1,5 +1,6 @@
 import { createUI } from './ui.js';
 import { createLocalEngine } from './worldData.js';
+import { createCanvasWorld } from './canvasWorld.js';
 import { ICONS } from './icons.js';
 
 const loginOverlay = document.getElementById('login-overlay');
@@ -100,19 +101,29 @@ const defaultWs =
 if (savedName) nameInput.value = savedName;
 if (defaultWs) serverInput.value = defaultWs;
 
-let transport = null; // { sendCommand, sendChat, close }
+let transport = null; // { sendCommand, sendChat, movePos, castPos, close }
 let ui = null;
+let canvasWorld = null;
 
 function handleIncoming(msg) {
   if (!ui) return;
   if (msg.type === 'welcome') {
     ui.updateState(msg);
+    canvasWorld?.syncState(msg);
     ui.appendLog('room', `[${msg.room.name}] — ${msg.room.description}`);
-    ui.appendLog('system', 'Tip: Observe phenomena, formulate a hypothesis, and verify it with an experiment to unlock magic.');
+    ui.appendLog('system', 'Walk with WASD or Click. Press E near apparatus to Observe/Experiment, and 1–8 to cast spells.');
   } else if (msg.type === 'sync') {
     ui.updateState(msg);
+    canvasWorld?.syncState(msg);
   } else if (msg.type === 'room_update') {
     ui.updateState({ room: msg.room });
+    canvasWorld?.syncState({ room: msg.room });
+  } else if (msg.type === 'player_pos') {
+    canvasWorld?.updateRemotePos(msg);
+  } else if (msg.type === 'anomaly_pos') {
+    canvasWorld?.updateAnomalyPos(msg);
+  } else if (msg.type === 'spell_fx') {
+    canvasWorld?.spawnSpellFx(msg);
   } else if (msg.type === 'online_update') {
     ui.updateState({ onlinePlayers: msg.onlinePlayers });
   } else if (msg.type === 'log') {
@@ -129,6 +140,8 @@ function startLocalFallback(scholarName, reason) {
   transport = {
     sendCommand: (raw) => engine.command(raw),
     sendChat: (channel, text) => engine.chat(channel, text),
+    movePos: (x, y, facing) => engine.movePos(x, y, facing),
+    castPos: (spellId, targetX, targetY) => engine.castPos(spellId, targetX, targetY),
     close: () => {}
   };
   engine.start();
@@ -174,6 +187,8 @@ function connect(scholarName, wsUrl) {
     transport = {
       sendCommand: (raw) => ws.send(JSON.stringify({ type: 'command', raw })),
       sendChat: (channel, text) => ws.send(JSON.stringify({ type: 'chat', channel, text })),
+      movePos: (x, y, facing) => ws.send(JSON.stringify({ type: 'move_pos', x, y, facing })),
+      castPos: (spellId, targetX, targetY) => ws.send(JSON.stringify({ type: 'cast_pos', spellId, targetX, targetY })),
       close: () => ws.close()
     };
   });
@@ -196,7 +211,14 @@ function connect(scholarName, wsUrl) {
 
 ui = createUI({
   sendCommand: (raw) => transport?.sendCommand(raw),
-  sendChat: (channel, text) => transport?.sendChat(channel, text)
+  sendChat: (channel, text) => transport?.sendChat(channel, text),
+  castSpell: (spellId) => transport?.castPos(spellId)
+});
+
+canvasWorld = createCanvasWorld(document.getElementById('world-canvas'), {
+  onCommand: (raw) => transport?.sendCommand(raw),
+  onMovePos: (x, y, facing) => transport?.movePos(x, y, facing),
+  onCastSpell: (spellId, targetX, targetY) => transport?.castPos(spellId, targetX, targetY)
 });
 
 loginForm.addEventListener('submit', (e) => {
