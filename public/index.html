@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Axiom of Aether — Science-Magic MMORPG | kylobytes.space</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="login-overlay" class="overlay">
+    <div class="login-card">
+      <h1>Axiom of Aether</h1>
+      <p class="login-subtitle">An empirical magic MMORPG. Observe phenomena, formulate hypotheses, and verify laws through experimentation to unlock arcane power.</p>
+      <form id="login-form">
+        <label class="field">
+          <span>Scholar Name</span>
+          <input id="login-name" type="text" maxlength="18" placeholder="e.g. Kepler" required />
+        </label>
+        <label class="field">
+          <span>Multiplayer Server URL (optional)</span>
+          <input id="login-server" type="text" placeholder="wss://your-server.onrender.com (blank = Local Mode)" />
+        </label>
+        <button type="submit" class="btn-primary">Enter the Observatory</button>
+      </form>
+    </div>
+  </div>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-title">Axiom of Aether</span>
+      <span class="brand-domain">kylobytes.space</span>
+    </div>
+
+    <div class="vitals-bar">
+      <div class="vital-identity">
+        <strong id="scholar-name">Scholar</strong>
+        <span id="scholar-rank" class="rank-pill">Initiate Scholar</span>
+      </div>
+      <div class="vital-metrics">
+        <div class="metric"><span class="metric-label">VIT</span><span id="stat-hp" class="metric-val">100/100</span></div>
+        <div class="metric"><span class="metric-label">MANA</span><span id="stat-mana" class="metric-val">60/60</span></div>
+        <div class="metric"><span class="metric-label">SHLD</span><span id="stat-shield" class="metric-val">0</span></div>
+        <div class="metric"><span class="metric-label">XP</span><span id="stat-xp" class="metric-val">0</span></div>
+        <div class="metric"><span class="metric-label">SHARDS</span><span id="stat-shards" class="metric-val">0</span></div>
+      </div>
+    </div>
+
+    <button id="conn-badge" type="button" class="conn-badge conn-local" title="Configure scholar &amp; server connection">
+      <span>Connecting…</span>
+    </button>
+  </header>
+
+  <main class="workspace">
+    <!-- Left Column: Observatory Map & Room Apparatus -->
+    <aside class="panel left-panel">
+      <section class="panel-section">
+        <div class="room-header">
+          <h2 id="room-title">Grand Atrium of Axioms</h2>
+          <span id="room-discipline" class="tag">Hub</span>
+        </div>
+        <p id="room-desc" class="room-desc"></p>
+        <div id="room-players" class="presence-row"></div>
+      </section>
+
+      <section class="panel-section">
+        <div class="section-label">Observatory Map (Click Adjacent Wing)</div>
+        <div id="map-grid" class="map-grid" aria-label="Observatory room map"></div>
+      </section>
+
+      <section class="panel-section apparatus-section">
+        <div id="apparatus-list" class="apparatus-list"></div>
+      </section>
+    </aside>
+
+    <!-- Center Column: MUD Terminal & Command Prompt -->
+    <section class="panel center-panel" aria-label="Observatory Terminal">
+      <div id="terminal-log" class="terminal-log" role="log" aria-live="polite"></div>
+
+      <div class="quick-bar">
+        <button type="button" class="quick-chip" data-quick="look">look</button>
+        <button type="button" class="quick-chip" data-quick="who">who</button>
+        <button type="button" class="quick-chip" data-quick="help">help</button>
+        <button type="button" class="quick-chip" data-quick="north">north</button>
+        <button type="button" class="quick-chip" data-quick="south">south</button>
+        <button type="button" class="quick-chip" data-quick="east">east</button>
+        <button type="button" class="quick-chip" data-quick="west">west</button>
+      </div>
+
+      <form id="cmd-form" class="cmd-form">
+        <span class="cmd-prompt">&gt;</span>
+        <input id="cmd-input" type="text" autocomplete="off" placeholder="Type command (e.g. observe isothermal_brazier, help)..." />
+        <button type="submit" class="btn-send">Execute</button>
+      </form>
+    </section>
+
+    <!-- Right Column: Lab Notebook, Satchel, Scholars & Chat -->
+    <aside class="panel right-panel">
+      <nav class="tab-bar" role="tablist">
+        <button type="button" class="tab-btn active" data-tab="tab-notebook" role="tab">Lab Notebook</button>
+        <button type="button" class="tab-btn" data-tab="tab-satchel" role="tab">Satchel</button>
+        <button type="button" class="tab-btn" data-tab="tab-scholars" role="tab">Scholars &amp; Chat</button>
+      </nav>
+
+      <div id="tab-notebook" class="tab-pane active"></div>
+      <div id="tab-satchel" class="tab-pane"></div>
+      <div id="tab-scholars" class="tab-pane">
+        <div class="panel-group">
+          <div class="section-label">Online Scholars</div>
+          <div id="online-list" class="scholar-list"></div>
+        </div>
+        <div class="panel-group">
+          <div class="section-label">Recent World Discoveries</div>
+          <div id="discovery-list" class="discovery-list"></div>
+        </div>
+        <div class="chat-box">
+          <div class="section-label">Observatory Comms</div>
+          <div id="chat-log" class="chat-log"></div>
+          <form id="chat-form" class="chat-form">
+            <select id="chat-channel" aria-label="Chat channel">
+              <option value="global">ALL</option>
+              <option value="room">LAB</option>
+            </select>
+            <input id="chat-input" type="text" maxlength="280" placeholder="Message fellow scholars..." />
+            <button type="submit" class="btn-sm btn-accent">Send</button>
+          </form>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

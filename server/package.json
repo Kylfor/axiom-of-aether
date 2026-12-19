@@ -1,0 +1,13 @@
+{
+  "name": "axiom-of-aether-server",
+  "version": "1.0.0",
+  "description": "Multiplayer WebSocket & static server for Axiom of Aether (kylobytes.space)",
+  "main": "index.js",
+  "type": "module",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}
